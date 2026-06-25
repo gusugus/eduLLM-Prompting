@@ -62,14 +62,44 @@ node tutor-web/server.js
 
 El tutor-web siempre envía `materia` para usar el modo tutor con RAG. Envía las preguntas erradas como `preguntas` (cada una se consulta al RAG por separado).
 
-## Frontend del profesor (generar quizzes)
+## Frontend generación de quizzes
+
+### Por defecto (Flask proxy)
 
 ```bash
-node professor-web/server.js
-# Abre http://localhost:3003
+python app.py
+# Abre http://localhost:5000/quiz
 ```
 
-Envía el evento `professor:generateQuiz` con cantidad, temas e instrucciones. El servidor aplica gramática GBNF y devuelve el JSON estructurado.
+El frontend se sirve desde Flask (`GET /quiz` → `quizz-web/index.html`). Los temas se obtienen vía `GET /api/temas` (proxy Flask → RAG API). Al enviar, hace `POST /api/profesor/cuestionarios` al mismo Flask.
+
+El endpoint recibe `profesor_id` y `materia_id` (opcionales) como parte del body. Si se proveen, tras generar las preguntas con IA, se llama a `POST /api/profesor/cuestionarios` del microservicio Profesor-Back (`PROFESOR_API_URL`) para persistir el cuestionario.
+
+Se pueden pasar `profesor_id` y `materia_id` vía query params en la URL: `http://localhost:5000/quiz?profesor_id=5&materia_id=3`.
+
+### Con servidor Node.js alternativo
+
+```bash
+node quizz-web/server.js
+# Abre http://localhost:3004
+```
+
+El `server.js` embebe un proxy que llama al RAG API (`/api/rag/temas`) del lado del servidor y redirige `/api/generate-quiz`. Ver `quizz-web/README.md` para más detalle.
+
+**Nota:** El servidor Node.js solo redirige `/api/generate-quiz` y `/api/temas`. Para usar la ruta `/api/profesor/cuestionarios`, usar el servidor Flask en puerto 5000 o actualizar `server.js`.
+
+## LLM externo (OpenAI-compatible)
+
+Para usar un LLM externo en lugar de llama.cpp, setea en `.env`:
+
+```env
+EXTERNAL_FLAG_LLM=true
+EXTERNAL_URL_LLM=https://api.openai.com/v1/chat/completions
+EXTERNAL_APIKEY_LLM=sk-...
+EXTERNAL_MODEL_LLM=gpt-4o-mini
+```
+
+El dispatcher en `services/llm/llm_client.py` deriva automáticamente al cliente externo. Nota: las gramáticas GBNF no se aplican con LLM externo.
 
 ## Logs
 

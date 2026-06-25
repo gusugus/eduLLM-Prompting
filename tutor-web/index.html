@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>MindBuzz - Tutor Test Lab</title>
+    <title>eduLLM - Tutor Test Lab</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Plus+Jakarta+Sans:wght@400;700&display=swap" rel="stylesheet">
@@ -231,7 +231,7 @@
 <body>
     <div class="container">
         <header>
-            <h1>MindBuzz Tutor Lab</h1>
+            <h1>eduLLM Tutor Lab</h1>
             <div style="display: flex; gap: 15px; align-items: center;">
                 <label id="toggle-questions-label" style="display: none; font-size: 0.85rem; color: var(--text-muted); cursor: pointer; align-items: center;">
                     <input type="checkbox" id="toggle-questions-check" style="margin-right: 4px;"> Ver errores
@@ -251,7 +251,7 @@
 
         <div id="chat-window">
             <div class="message tutor">
-                ¡Hola! Soy tu tutor de MindBuzz. ¿En qué puedo ayudarte hoy con tus estudios?
+                ¡Hola! Soy tu tutor eduLLM. ¿En qué puedo ayudarte hoy con tus estudios?
             </div>
         </div>
 
@@ -274,14 +274,11 @@
         </footer>
     </div>
 
-    <div class="debug-info">
-        Port: 3002 | Prompting: 5000 | Socket: 5000
-    </div>
-
     <script>
         const urlParams = new URLSearchParams(window.location.search);
         const urlClientId = urlParams.get('clientId');
         const clientId = urlClientId || "test-client-" + Math.random().toString(36).substr(2, 9);
+        const idPartidaEstudiante = window.idPartidaEstudiante || urlParams.get('idPartidaEstudiante') || null;
 
         // --- Gestión de Historial por Sesión (localStorage) ---
         const HISTORY_KEY_PREFIX = 'mindbuzz_tutor_history_';
@@ -311,12 +308,14 @@
         }
         // ------------------------------------------------------
 
-        const socket = io("http://localhost:5000", {
+        const PROMPTING_URL = 'http://localhost:8085';
+
+        const socket = io(PROMPTING_URL, {
             auth: {
-                clientId: clientId
+                clientId: clientId,
             }
         });
-        console.log('[Tutor] Attempting connection to http://localhost:5000, clientId:', clientId);
+        console.log('[Tutor] Attempting connection to', PROMPTING_URL, 'clientId:', clientId);
 
         const statusDot = document.getElementById('status-dot');
         const statusText = document.getElementById('status-text');
@@ -478,9 +477,10 @@
             socket.emit('tutor:ask', {
                 sessionId: clientId,
                 message: message,
-                history: history, // Enviamos el historial acumulado
+                history: history,
                 preguntas: simulateFailedQuestions ? EXAMPLE_FAILED_QUESTIONS : [],
-                materia: "consulta"
+                materia: "consulta",
+                idPartidaEstudiante: idPartidaEstudiante
             });
 
             userInput.value = '';

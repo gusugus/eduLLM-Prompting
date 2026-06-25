@@ -1,0 +1,58 @@
+
+services:
+  prompting:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    image: edullm-prompting:1.0
+    container_name: prompting-ms
+    command: python app.py
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    #ports:
+    #  - "8000:8000"
+
+
+    cap_drop:
+      - ALL
+    
+    deploy:
+      resources:
+        limits:
+          cpus: '2'
+          memory: 512M
+        reservations:
+          cpus: '1'
+          memory: 256M
+
+    security_opt:
+      - no-new-privileges:true
+    
+    #Cambio en prod
+    user: "1001:1001"
+
+
+
+    volumes:
+      # Montar todo el código fuente (sobrescribe lo que está en la imagen)
+      - .:/app
+      - ./logss:/app/logs
+    environment:
+      - ENVIRONMENT=development
+      - DB_HOST=host.docker.internal
+      - DB_PORT=5432
+      - DB_NAME=edu_llm
+      - DB_USER=admin
+      - DB_PASSWORD=admin
+      - GATEWAY_URL=http://host.docker.internal:8085
+      - PROFESOR_API_URL=http://ms-profesor:8082
+      - RAG_API_URL=http://rag-api:8000
+    # Para hot-reload en uvicorn
+    restart: unless-stopped
+    networks:
+      - default          # para comunicarse con qdrant
+      - observability-net # para enviar trazas a Alloy
+
+networks:
+  observability-net:
+    external: true   # porque ya la creamos manualmente

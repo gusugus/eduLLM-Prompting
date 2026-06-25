@@ -1,15 +1,15 @@
-# Gramática para forzar el formato exacto del quiz solicitado
-root ::= "{" ws "\"subject\"" ws ":" ws string ws "," ws "\"questions\"" ws ":" ws "[" ws question (ws "," ws question)* ws "]" ws "}"
-
-question ::= "{" ws 
-    "\"question\"" ws ":" ws string ws "," ws 
-    "\"answers\"" ws ":" ws "[" ws string (ws "," ws string)* ws "]" ws "," ws 
-    ("\"image\"" ws ":" ws string ws "," ws)? 
-    "\"solutions\"" ws ":" ws "[" ws number (ws "," ws number)* ws "]" ws "," ws 
-    "\"cooldown\"" ws ":" ws number ws "," ws 
-    "\"time\"" ws ":" ws number ws 
+# Gramática para el formato de respuesta del quiz
+root ::= "{" ws
+  "\"title\"" ws ":" ws string ws "," ws
+  "\"questions\"" ws ":" ws "[" ws question (ws "," ws question)* ws "]" ws
 "}"
-
+question ::= "{" ws
+  "\"question\"" ws ":" ws string ws "," ws
+  "\"options\"" ws ":" ws "[" ws string (ws "," ws string)* ws "]" ws "," ws
+  "\"solutions\"" ws ":" ws "[" ws number (ws "," ws number)* ws "]" ws "," ws
+  "\"cooldown\"" ws ":" ws number ws "," ws
+  "\"time\"" ws ":" ws number ws
+"}"
 string ::= "\"" ([^\"]* | "\\\"")* "\""
 number ::= [0-9]+
 ws ::= [ \t\n]*

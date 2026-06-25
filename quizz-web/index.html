@@ -1,0 +1,955 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Generador de Exámenes</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Plus+Jakarta+Sans:wght@400;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: rgba(30, 41, 59, 0.7);
+            --primary: #6366f1;
+            --primary-glow: rgba(99, 102, 241, 0.4);
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --border: rgba(255,255,255,0.1);
+            --success: #10b981;
+        }
+        * { margin:0; padding:0; box-sizing:border-box; }
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 40px 20px;
+            background-image: radial-gradient(circle at 10% 20%, rgba(99,102,241,0.12) 0%, transparent 40%),
+                              radial-gradient(circle at 90% 80%, rgba(16,185,129,0.08) 0%, transparent 40%);
+        }
+        .container {
+            width: 100%;
+            max-width: 720px;
+            background: var(--card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.5);
+        }
+        h1 {
+            font-size: 1.6rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #818cf8, #34d399);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 4px;
+        }
+        .subtitle {
+            color: var(--muted);
+            font-size: 0.9rem;
+            margin-bottom: 32px;
+        }
+        .loading {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--muted);
+        }
+        .spinner {
+            width: 40px; height: 40px;
+            border: 3px solid rgba(255,255,255,0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin: 0 auto 16px;
+        }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        .error-box {
+            padding: 16px;
+            background: rgba(239,68,68,0.1);
+            border: 1px solid rgba(239,68,68,0.2);
+            border-radius: 12px;
+            color: #ef4444;
+            text-align: center;
+        }
+        #form-content { display: none; }
+        .section {
+            background: rgba(15,23,42,0.4);
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            padding: 20px 24px;
+            margin-bottom: 20px;
+        }
+        .section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 14px;
+        }
+        .section-number {
+            display: inline-block;
+            width: 22px; height: 22px;
+            line-height: 22px;
+            text-align: center;
+            background: var(--primary);
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            margin-right: 8px;
+            color: white;
+        }
+        input[type="number"] {
+            width: 100%;
+            background: rgba(15,23,42,0.6);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 14px 16px;
+            color: white;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: all 0.3s;
+        }
+        input[type="number"]:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 2px var(--primary-glow);
+        }
+        .tema-option {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 4px;
+            position: relative;
+        }
+        .tema-option:hover { background: rgba(99,102,241,0.08); }
+        .tema-option input[type="radio"] {
+            opacity: 0;
+            position: absolute;
+            inset: 0;
+            width: 100%; height: 100%;
+            cursor: pointer;
+            z-index: 1;
+        }
+        .radio-visual {
+            width: 18px; height: 18px;
+            border: 2px solid var(--muted);
+            border-radius: 50%;
+            flex-shrink: 0;
+            position: relative;
+            transition: all 0.2s;
+            z-index: 0;
+        }
+        .tema-option input[type="radio"]:checked + .radio-visual {
+            border-color: var(--primary);
+            background: var(--primary);
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+        .tema-option input[type="radio"]:checked + .radio-visual::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 6px; height: 6px;
+            background: white;
+            border-radius: 50%;
+        }
+        .tema-option .tema-text {
+            font-size: 0.95rem;
+            font-weight: 500;
+            z-index: 0;
+        }
+        .sub-checkbox {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 8px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            position: relative;
+        }
+        .sub-checkbox:hover { background: rgba(99,102,241,0.08); }
+        .sub-checkbox input[type="checkbox"] {
+            opacity: 0;
+            position: absolute;
+            inset: 0;
+            width: 100%; height: 100%;
+            cursor: pointer;
+            z-index: 1;
+        }
+        .check-visual {
+            width: 18px; height: 18px;
+            border: 2px solid var(--muted);
+            border-radius: 4px;
+            flex-shrink: 0;
+            position: relative;
+            transition: all 0.2s;
+            z-index: 0;
+        }
+        .sub-checkbox input[type="checkbox"]:checked + .check-visual {
+            border-color: var(--primary);
+            background: var(--primary);
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+        .sub-checkbox input[type="checkbox"]:checked + .check-visual::after {
+            content: '✓';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            color: white;
+            font-size: 12px;
+            font-weight: 700;
+        }
+        .sub-checkbox .sub-text { font-size: 0.9rem; z-index: 0; }
+        .sub-list { display: flex; flex-direction: column; gap: 2px; }
+        .no-sub { color: var(--muted); font-size: 0.85rem; font-style: italic; padding: 8px 14px; }
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 16px 32px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            width: 100%;
+        }
+        .btn:hover:not(:disabled) { transform: translateY(-2px); box-shadow: 0 5px 20px var(--primary-glow); }
+        .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+        .btn.loading .btn-text { display: none; }
+        .btn.loading .btn-spinner { display: inline-block; }
+        .btn-spinner { display: none; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: middle; }
+        #result { display: none; margin-top: 24px; }
+        #result pre {
+            font-family: 'Outfit', monospace;
+            font-size: 0.8rem;
+            color: var(--text);
+            white-space: pre-wrap;
+            word-break: break-word;
+            background: rgba(15,23,42,0.5);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 16px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .obs-input {
+            width: 100%;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: rgba(15,23,42,0.5);
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+            font-size: 0.85rem;
+            resize: vertical;
+            min-height: 60px;
+            outline: none;
+            transition: border 0.2s;
+            box-sizing: border-box;
+        }
+        .obs-input:focus { border-color: var(--primary); }
+        .obs-input::placeholder { color: var(--muted); }
+        .summary {
+            margin-top: 16px;
+            padding: 12px 16px;
+            background: rgba(99,102,241,0.08);
+            border: 1px solid rgba(99,102,241,0.15);
+            border-radius: 10px;
+            font-size: 0.85rem;
+            color: var(--muted);
+            display: none;
+        }
+        .summary strong { color: var(--text); }
+        .tree-node {
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 6px;
+            overflow: hidden;
+        }
+        .tree-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 10px 14px;
+            cursor: pointer;
+            transition: background 0.2s;
+            user-select: none;
+        }
+        .tree-header:hover { background: rgba(99,102,241,0.08); }
+        .tree-toggle {
+            font-size: 0.7rem;
+            color: var(--muted);
+            transition: transform 0.2s;
+            width: 14px;
+            text-align: center;
+            flex-shrink: 0;
+        }
+        .tree-toggle.open { transform: rotate(90deg); }
+        .tree-header .tema-text { font-size: 0.9rem; font-weight: 600; flex: 1; }
+        .tree-header .tema-check-cnt {
+            font-size: 0.75rem;
+            color: var(--muted);
+            background: rgba(99,102,241,0.1);
+            padding: 2px 8px;
+            border-radius: 8px;
+        }
+        .tree-body {
+            display: none;
+            padding: 4px 14px 10px 24px;
+            border-top: 1px solid var(--border);
+        }
+        .tree-body.open { display: block; }
+        .chip-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(99,102,241,0.15);
+            border: 1px solid rgba(99,102,241,0.25);
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-size: 0.8rem;
+            color: var(--text);
+        }
+        .chip-remove {
+            cursor: pointer;
+            opacity: 0.6;
+            font-size: 0.8rem;
+            line-height: 1;
+            transition: opacity 0.15s;
+        }
+        .chip-remove:hover { opacity: 1; }
+
+        .config-btn {
+            width: 100%;
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 12px 24px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-top: 12px;
+            font-family: inherit;
+        }
+        .config-btn:hover {
+            border-color: var(--primary);
+            color: var(--text);
+            background: rgba(99,102,241,0.08);
+        }
+        .config-btn.active {
+            border-color: var(--primary);
+            color: var(--primary);
+            background: rgba(99,102,241,0.12);
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(0,0,0,0.6);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .modal-overlay.open { display: flex; }
+        .modal {
+            background: #1e293b;
+            border: 1px solid var(--border);
+            border-radius: 24px;
+            padding: 32px;
+            width: 100%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.6);
+        }
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 28px;
+        }
+        .modal-header h2 {
+            font-size: 1.2rem;
+            font-weight: 700;
+        }
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--muted);
+            font-size: 1.4rem;
+            cursor: pointer;
+            padding: 4px 8px;
+            border-radius: 8px;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .modal-close:hover { background: rgba(255,255,255,0.08); color: white; }
+        .modal-section {
+            margin-bottom: 24px;
+            padding-bottom: 24px;
+            border-bottom: 1px solid var(--border);
+        }
+        .modal-section:last-child { border-bottom: none; margin-bottom: 0; padding-bottom: 0; }
+        .modal-section-title {
+            font-size: 0.85rem;
+            font-weight: 700;
+            color: var(--muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+        .modal-section-desc {
+            font-size: 0.8rem;
+            color: var(--muted);
+            margin-bottom: 12px;
+            opacity: 0.7;
+        }
+        .ped-option {
+            display: flex;
+            align-items: flex-start;
+            gap: 12px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: background 0.2s;
+            margin-bottom: 4px;
+            position: relative;
+        }
+        .ped-option:hover { background: rgba(99,102,241,0.08); }
+        .ped-option input[type="radio"] {
+            opacity: 0;
+            position: absolute;
+            inset: 0;
+            width: 100%; height: 100%;
+            cursor: pointer;
+            z-index: 1;
+        }
+        .ped-radio {
+            width: 18px; height: 18px;
+            border: 2px solid var(--muted);
+            border-radius: 50%;
+            flex-shrink: 0;
+            position: relative;
+            transition: all 0.2s;
+            z-index: 0;
+            margin-top: 2px;
+        }
+        .ped-option input[type="radio"]:checked + .ped-radio {
+            border-color: var(--primary);
+            background: var(--primary);
+            box-shadow: 0 0 8px var(--primary-glow);
+        }
+        .ped-option input[type="radio"]:checked + .ped-radio::after {
+            content: '';
+            position: absolute;
+            top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            width: 6px; height: 6px;
+            background: white;
+            border-radius: 50%;
+        }
+        .ped-option .ped-text { font-size: 0.9rem; font-weight: 500; z-index: 0; }
+        .ped-option .ped-sub {
+            font-size: 0.78rem;
+            color: var(--muted);
+            margin-top: 2px;
+            z-index: 0;
+            line-height: 1.4;
+        }
+        .ped-option .ped-label-group { z-index: 0; }
+        .modal-footer {
+            display: flex;
+            gap: 12px;
+            margin-top: 28px;
+            padding-top: 24px;
+            border-top: 1px solid var(--border);
+        }
+        .modal-footer .btn-save {
+            flex: 1;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-weight: 700;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .modal-footer .btn-save:hover { transform: translateY(-2px); box-shadow: 0 5px 20px var(--primary-glow); }
+        .modal-footer .btn-cancel {
+            background: transparent;
+            border: 1px solid var(--border);
+            color: var(--muted);
+            padding: 14px 24px;
+            border-radius: 14px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: inherit;
+        }
+        .modal-footer .btn-cancel:hover { background: rgba(255,255,255,0.05); color: var(--text); }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Generador de Exámenes</h1>
+        <p class="subtitle">Seleccioná el tema, subtemas y generá un cuestionario</p>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <div>Cargando temas desde el repositorio de conocimiento...</div>
+        </div>
+        <div id="error" class="error-box" style="display:none"></div>
+
+        <div id="form-content">
+            <div class="section">
+                <div class="section-title"><span class="section-number">1</span> NÚMERO DE PREGUNTAS</div>
+                <input type="number" id="cantidad" value="10" min="1" max="30">
+            </div>
+
+            <div class="section">
+                <div class="section-title"><span class="section-number">2</span> SUBTEMAS (seleccioná de cualquier tema)</div>
+                <div id="tree-container"></div>
+            </div>
+
+            <div class="section">
+                <div class="section-title"><span class="section-number">3</span> SUBTEMAS SELECCIONADOS</div>
+                <div id="selected-box">
+                    <div class="no-sub">Ningún subtema seleccionado</div>
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="section-title"><span class="section-number">4</span> OBSERVACIONES PARA LA IA (opcional)</div>
+                <textarea id="observaciones" class="obs-input" placeholder="Ej: en las preguntas, evitar opciones muy obvias..."></textarea>
+            </div>
+
+            <input type="hidden" id="profesor_id" value="0">
+            <input type="hidden" id="materia_id" value="0">
+
+            <button class="btn" id="generate-btn">
+                <span class="btn-text">GENERAR CUESTIONARIO</span>
+                <span class="btn-spinner"></span>
+            </button>
+
+            <button class="config-btn" id="config-btn">⚙️ Configurar estilo pedagógico (avanzado)</button>
+
+            <div id="summary" class="summary"></div>
+
+            <div id="result">
+                <h3 style="color: var(--success); margin-bottom: 10px;">Cuestionario generado</h3>
+                <pre id="result-content"></pre>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="ped-modal">
+        <div class="modal">
+            <div class="modal-header">
+                <h2>⚙️ Configurar estilo pedagógico</h2>
+                <button class="modal-close" id="modal-close">✕</button>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-section-title">1. Propósito del Cuestionario</div>
+                <div class="modal-section-desc">¿Para qué sirve este test? Define el enfoque de las preguntas.</div>
+
+                <label class="ped-option">
+                    <input type="radio" name="proposito" value="deteccion">
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Detección de conceptos básicos</div>
+                        <div class="ped-sub">Preguntas directas y cerradas para saber si el alumno leyó el material.</div>
+                    </span>
+                </label>
+                <label class="ped-option">
+                    <input type="radio" name="proposito" value="razonamiento" checked>
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Razonamiento y análisis</div>
+                        <div class="ped-sub">Casos donde el alumno tenga que explicar el por qué, ideal para detectar errores lógicos.</div>
+                    </span>
+                </label>
+                <label class="ped-option">
+                    <input type="radio" name="proposito" value="aplicacion">
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Evaluación práctica / Aplicación</div>
+                        <div class="ped-sub">Situaciones de la vida real donde el alumno deba usar el conocimiento para resolver un problema.</div>
+                    </span>
+                </label>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-section-title">2. Nivel de Dificultad Cognitiva</div>
+                <div class="modal-section-desc">Basado en la Taxonomía de Bloom — ajusta la complejidad de las preguntas.</div>
+
+                <label class="ped-option">
+                    <input type="radio" name="dificultad" value="recordar">
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Recordar</div>
+                        <div class="ped-sub">Definiciones, listas, fechas.</div>
+                    </span>
+                </label>
+                <label class="ped-option">
+                    <input type="radio" name="dificultad" value="comprender">
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Comprender</div>
+                        <div class="ped-sub">Explicar con tus palabras, resumir.</div>
+                    </span>
+                </label>
+                <label class="ped-option">
+                    <input type="radio" name="dificultad" value="aplicar" checked>
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Aplicar / Analizar</div>
+                        <div class="ped-sub">Resolver casos, comparar, contrastar, encontrar fallos en un razonamiento.</div>
+                    </span>
+                </label>
+                <label class="ped-option">
+                    <input type="radio" name="dificultad" value="crear">
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Crear / Evaluar</div>
+                        <div class="ped-sub">Diseñar una solución, juzgar una estrategia.</div>
+                    </span>
+                </label>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-section-title">3. Estilo de Redacción</div>
+                <div class="modal-section-desc">El tono y formato de las preguntas.</div>
+
+                <label class="ped-option">
+                    <input type="radio" name="redaccion" value="formal">
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Formal / Examen tradicional</div>
+                        <div class="ped-sub">Preguntas serias, estilo selectividad.</div>
+                    </span>
+                </label>
+                <label class="ped-option">
+                    <input type="radio" name="redaccion" value="gamificado">
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Desafiante / Gamificado</div>
+                        <div class="ped-sub">Preguntas con un toque de reto, tipo "¿Serás capaz de...?" o "Resuelve este misterio..."</div>
+                    </span>
+                </label>
+                <label class="ped-option">
+                    <input type="radio" name="redaccion" value="mundo-real" checked>
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Contexto del mundo real</div>
+                        <div class="ped-sub">Preguntas con datos reales, noticias, o situaciones cotidianas.</div>
+                    </span>
+                </label>
+            </div>
+
+            <div class="modal-section">
+                <div class="modal-section-title">4. Enfoque de los Distractores</div>
+                <div class="modal-section-desc">Cómo debería la IA generar las opciones incorrectas.</div>
+
+                <label class="ped-option">
+                    <input type="radio" name="distractores" value="logicos" checked>
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Distractores lógicos</div>
+                        <div class="ped-sub">Respuestas incorrectas casi correctas, con un fallo sutil de razonamiento (confundir causa con efecto, olvidar una condición, aplicar la fórmula al revés).</div>
+                    </span>
+                </label>
+                <label class="ped-option">
+                    <input type="radio" name="distractores" value="conceptuales">
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Distractores conceptuales</div>
+                        <div class="ped-sub">Respuestas que reflejan confusiones comunes entre conceptos parecidos.</div>
+                    </span>
+                </label>
+                <label class="ped-option">
+                    <input type="radio" name="distractores" value="aleatorios">
+                    <span class="ped-radio"></span>
+                    <span class="ped-label-group">
+                        <div class="ped-text">Distractores aleatorios</div>
+                        <div class="ped-sub">Respuestas claramente absurdas, válido solo para evaluación muy básica o niños pequeños.</div>
+                    </span>
+                </label>
+            </div>
+
+            <div class="modal-footer">
+                <button class="btn-cancel" id="modal-cancel">Cancelar</button>
+                <button class="btn-save" id="modal-save">Guardar configuración</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let temasData = [];
+
+        async function fetchTemas() {
+            const resp = await fetch('/api/rag/temas');
+            if (!resp.ok){
+                console.log(`Error al cargar temas: ${resp.status}`);
+                throw new Error(`Error al cargar temas: ${resp.status}`);
+
+            } 
+            return await resp.json();
+        }
+
+        function renderTree() {
+            const container = document.getElementById('tree-container');
+            container.innerHTML = '';
+            temasData.forEach(t => {
+                const node = document.createElement('div');
+                node.className = 'tree-node';
+
+                const header = document.createElement('div');
+                header.className = 'tree-header';
+
+                const toggle = document.createElement('span');
+                toggle.className = 'tree-toggle';
+                toggle.textContent = '▶';
+
+                const text = document.createElement('span');
+                text.className = 'tema-text';
+                text.textContent = t.tema;
+
+                const cnt = document.createElement('span');
+                cnt.className = 'tema-check-cnt';
+                cnt.textContent = '0';
+
+                header.appendChild(toggle);
+                header.appendChild(text);
+                header.appendChild(cnt);
+                node.appendChild(header);
+
+                const body = document.createElement('div');
+                body.className = 'tree-body';
+
+                t.subtemas.forEach(s => {
+                    const label = document.createElement('label');
+                    label.className = 'sub-checkbox';
+                    const cb = document.createElement('input');
+                    cb.type = 'checkbox';
+                    cb.value = s;
+                    cb.dataset.tema = t.tema;
+                    cb.addEventListener('change', () => {
+                        updateNodeCount(t.tema);
+                        updateSelectedBox();
+                    });
+                    const visual = document.createElement('span');
+                    visual.className = 'check-visual';
+                    const span = document.createElement('span');
+                    span.className = 'sub-text';
+                    span.textContent = s;
+                    label.appendChild(cb);
+                    label.appendChild(visual);
+                    label.appendChild(span);
+                    body.appendChild(label);
+                });
+
+                header.addEventListener('click', (e) => {
+                    if (e.target.tagName === 'INPUT') return;
+                    const isOpen = body.classList.toggle('open');
+                    toggle.classList.toggle('open', isOpen);
+                });
+
+                node.appendChild(body);
+                container.appendChild(node);
+            });
+        }
+
+        function updateNodeCount(tema) {
+            const node = [...document.querySelectorAll('.tree-node')]
+                .find(n => n.querySelector('.tema-text').textContent === tema);
+            if (!node) return;
+            const checks = node.querySelectorAll('input[type="checkbox"]:checked');
+            node.querySelector('.tema-check-cnt').textContent = checks.length;
+        }
+
+        function updateSelectedBox() {
+            const box = document.getElementById('selected-box');
+            const checks = document.querySelectorAll('#tree-container input[type="checkbox"]:checked');
+            if (checks.length === 0) {
+                box.innerHTML = '<div class="no-sub">Ningún subtema seleccionado</div>';
+                return;
+            }
+            const container = document.createElement('div');
+            container.className = 'chip-container';
+            checks.forEach(cb => {
+                const chip = document.createElement('span');
+                chip.className = 'chip';
+                chip.textContent = cb.value;
+                const remove = document.createElement('span');
+                remove.className = 'chip-remove';
+                remove.textContent = '✕';
+                remove.addEventListener('click', () => {
+                    cb.checked = false;
+                    updateNodeCount(cb.dataset.tema);
+                    updateSelectedBox();
+                });
+                chip.appendChild(remove);
+                container.appendChild(chip);
+            });
+            box.innerHTML = '';
+            box.appendChild(container);
+        }
+
+        function getSelectedSubtemas() {
+            const checks = document.querySelectorAll('#tree-container input[type="checkbox"]:checked');
+            return Array.from(checks).map(c => c.value);
+        }
+
+        document.getElementById('generate-btn').addEventListener('click', () => {
+            const cantidad = parseInt(document.getElementById('cantidad').value) || 10;
+            const subs = getSelectedSubtemas();
+            if (subs.length === 0) {
+                document.getElementById('summary').textContent = 'Seleccioná al menos un subtema.';
+                document.getElementById('summary').style.display = 'block';
+                return;
+            }
+
+            const now = new Date();
+            const y = now.getFullYear();
+            const M = String(now.getMonth() + 1).padStart(2, '0');
+            const d = String(now.getDate()).padStart(2, '0');
+            const h = String(now.getHours()).padStart(2, '0');
+            const m = String(now.getMinutes()).padStart(2, '0');
+            const nombre = `Cuestionario integrado - ${y}-${M}-${d} ${h}:${m}`;
+            const obs = document.getElementById('observaciones').value.trim();
+
+            document.getElementById('summary').innerHTML =
+                `<strong>Resumen:</strong> ${cantidad} preguntas · <strong>Subtemas:</strong> ${subs.length} seleccionados` + (obs ? ` · <strong>Obs:</strong> "${obs}"` : '');
+            document.getElementById('summary').style.display = 'block';
+
+            const btn = document.getElementById('generate-btn');
+            btn.classList.add('loading');
+            btn.disabled = true;
+            document.getElementById('result').style.display = 'none';
+
+            const profesorId = parseInt(document.getElementById('profesor_id').value) || 0;
+            const materiaId = parseInt(document.getElementById('materia_id').value) || 0;
+
+            fetch('/api/generate-quiz', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    cantidad,
+                    nombre,
+                    temas: subs,
+                    observaciones: obs,
+                    profesor_id: profesorId || 1,
+                    materia_id: materiaId || 1,
+                    pedagogia: window.pedagogia || null,
+                }),
+            })
+            .then(r => r.json())
+            .then(data => {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                if (data.success === false) {
+                    document.getElementById('result-content').textContent = 'Error: ' + (data.msg || 'Error desconocido');
+                } else {
+                    const msg = data.msg ? `/* ${data.msg} */\n\n` : '';
+                    document.getElementById('result-content').textContent = msg + JSON.stringify(data.quiz, null, 2);
+                }
+                document.getElementById('result').style.display = 'block';
+            })
+            .catch(err => {
+                btn.classList.remove('loading');
+                btn.disabled = false;
+                document.getElementById('result-content').textContent = 'Error: ' + err.message;
+                document.getElementById('result').style.display = 'block';
+            });
+        });
+
+        (function parseUrlParams() {
+            const params = new URLSearchParams(window.location.search);
+            const pid = params.get('profesor_id');
+            const mid = params.get('materia_id');
+            if (pid) document.getElementById('profesor_id').value = pid;
+            if (mid) document.getElementById('materia_id').value = mid;
+        })();
+
+        const modal = document.getElementById('ped-modal');
+        const configBtn = document.getElementById('config-btn');
+        const modalClose = document.getElementById('modal-close');
+        const modalCancel = document.getElementById('modal-cancel');
+        const modalSave = document.getElementById('modal-save');
+
+        function openModal() {
+            modal.classList.add('open');
+            configBtn.classList.add('active');
+        }
+
+        function closeModal() {
+            modal.classList.remove('open');
+            configBtn.classList.remove('active');
+        }
+
+        configBtn.addEventListener('click', openModal);
+        modalClose.addEventListener('click', closeModal);
+        modalCancel.addEventListener('click', closeModal);
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) closeModal();
+        });
+
+        modalSave.addEventListener('click', () => {
+            const proposito = document.querySelector('input[name="proposito"]:checked')?.value;
+            const dificultad = document.querySelector('input[name="dificultad"]:checked')?.value;
+            const redaccion = document.querySelector('input[name="redaccion"]:checked')?.value;
+            const distractores = document.querySelector('input[name="distractores"]:checked')?.value;
+
+            window.pedagogia = { proposito, dificultad, redaccion, distractores };
+            closeModal();
+        });
+
+        (async function init() {
+            try {
+                temasData = await fetchTemas();
+                if (temasData.length === 0) {
+                    document.getElementById('loading').style.display = 'none';
+                    document.getElementById('error').style.display = 'block';
+                    document.getElementById('error').textContent = 'No se encontraron temas en el repositorio de conocimiento.';
+                    return;
+                }
+                renderTree();
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('form-content').style.display = 'block';
+            } catch (e) {
+                document.getElementById('loading').style.display = 'none';
+                document.getElementById('error').style.display = 'block';
+                document.getElementById('error').textContent = 'Error al cargar temas: ' + e.message;
+            }
+        })();
+    </script>
+</body>
+</html>

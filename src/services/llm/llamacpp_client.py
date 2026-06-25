@@ -22,6 +22,7 @@ def get_completion_response(prompt: str, options: dict = None) -> requests.Respo
         f"{settings.LLAMACPP_URL}/completion",
         json=payload,
         stream=payload["stream"],
+        timeout=(5, 180) # (connect_timeout, read_timeout)
     )
 
 
@@ -39,6 +40,7 @@ def get_chat_completion_response(messages: list, options: dict = None) -> reques
         f"{settings.LLAMACPP_URL}/v1/chat/completions",
         json=payload,
         stream=payload["stream"],
+        timeout=(5, 180) # (connect_timeout, read_timeout)
     )
 
 
