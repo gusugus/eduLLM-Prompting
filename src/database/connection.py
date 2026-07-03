@@ -12,19 +12,25 @@ class DatabaseConnection:
     _session_factory = None
 
     @classmethod
-    def initialize(cls, database_url: str):
+    def initialize(cls, database_url: str, schema: str | None = None):
         if not database_url:
             logger.warning("DATABASE_URL is empty — DB disabled")
             return
+        connect_args = {}
+        if schema:
+            connect_args["options"] = f"-c search_path={schema}"
+        from src.config.settings import get_settings
+        _s = get_settings()
         cls._engine = create_engine(
             database_url,
+            connect_args=connect_args if connect_args else None,
             pool_pre_ping=True,
             pool_size=5,
             max_overflow=10,
-            echo=False,
+            echo=_s.DEBUG,
         )
         cls._session_factory = scoped_session(sessionmaker(bind=cls._engine))
-        logger.info("Database connection pool initialized")
+        logger.info(f"Database connection pool initialized (schema={schema or 'default'})")
 
     @classmethod
     def get_session(cls) -> SASession:

@@ -41,7 +41,7 @@ def stream_tutor_response(session_id, message, history, preguntas, materia, toke
         logger.info(f"[TUTOR] Tutor mode: preguntas={len(preguntas) if preguntas else 0}, materia={materia}")
     else:
         prompt = build_questions_prompt(message, contexto_rag)
-        logger.info("[TUTOR] General mode (free chat)")
+        logger.info("[TUTOR] General mode")
 
     logger.debug(f"[TUTOR] PROMPT SENT TO LLM: {prompt}\n")
 

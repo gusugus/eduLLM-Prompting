@@ -22,7 +22,7 @@ Genera un cuestionario (quiz) en formato JSON:
 - Cantidad de preguntas: {cantidad}
 - Título del quiz: {nombre}
 - Temas a cubrir: {temas}
-- Observaciones: {observaciones}
+- Observaciones adicionales: {observaciones}
 {ped_section}
 
 =======================
@@ -39,7 +39,7 @@ Ejemplo de preguntas
       ],
       "solutions": [1],
       "time": 20,
-      "cooldown": 5
+      "cooldown": 10
     }}
   ]
 }}
@@ -50,7 +50,9 @@ REGLAS:
 1. Genera exactamente {cantidad} preguntas de opción múltiple con 4 opciones (A, B, C, D). Solo una debe ser correcta.
 2. Si el usuario no indica el numero de opciones de cada pregunta, las preguntas deben tener 2 o 4 opciones.
 3. 'solutions' contiene el índice (0-based) de la respuesta correcta.
-4. 'cooldown': 5, 'time': 20 por defecto.
+4. 'cooldown' es el tiempo para que lea cada una de las preguntas (question) y sus opciones de respuestas  (options).
+4.1 'timer' es 30 segundos si no se dice lo contrario. 
+4.2 pongamos un cooldown prudencial para cada pregunta, minimo de 10 segundos
 5. Responde solo con el JSON, sin explicaciones.
 6. Las preguntas tienen que ser exclusivamente relacionadas con el material de referencia.
 7. IMPORTANTE: Dentro de cada string del array 'options', DEBES incluir SÍ o SÍ el texto de la opción, seguido de ' |||| ' (espacio, 4 barras, espacio) y la retroalimentación para el estudiante. La retroalimentación debe explicar claramente por qué esa opción es correcta o incorrecta.

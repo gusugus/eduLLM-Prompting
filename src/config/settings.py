@@ -30,7 +30,23 @@ class Settings:
     EXTERNAL_MODEL_LLM: str = os.getenv("EXTERNAL_MODEL_LLM")
     LLM_MODEL_NAME: str = os.getenv("LLM_MODEL_NAME", "llama.cpp")
 
-    DATABASE_URL: str = os.getenv("DATABASE_URL", "")
+    _raw_db_url: str = os.getenv("DATABASE_URL") or (
+        f"postgresql://{os.getenv('DB_USER', 'admin')}:{os.getenv('DB_PASSWORD', 'admin')}"
+        f"@{os.getenv('DB_HOST', 'localhost')}:{os.getenv('DB_PORT', '5432')}"
+        f"/{os.getenv('DB_NAME', 'edu_llm')}"
+    )
+    DATABASE_URL: str = _raw_db_url.split("?")[0]
+    DB_SCHEMA: str = os.getenv("DB_SCHEMA", "comun")
+
+    CACHE_FAILED_QUESTIONS_EVICT: int = int(os.getenv("CACHE_FAILED_QUESTIONS_EVICT", "1800"))
+    CACHE_FAILED_QUESTIONS_MAX: int = int(os.getenv("CACHE_FAILED_QUESTIONS_MAX", "40"))
+
+    QUIZ_MAX_TOKENS: int = int(os.getenv("QUIZ_MAX_TOKENS", "8192"))
+    QUIZ_TEMPERATURE: float = float(os.getenv("QUIZ_TEMPERATURE", "0.7"))
+
+    RETRO_FEEDBACK_BATCH_SIZE: int = int(os.getenv("RETRO_FEEDBACK_BATCH_SIZE", "20"))
+    RETRO_FEEDBACK_FLUSH_INTERVAL: int = int(os.getenv("RETRO_FEEDBACK_FLUSH_INTERVAL", "180"))
+    RETRO_FEEDBACK_MAX_BUFFER: int = int(os.getenv("RETRO_FEEDBACK_MAX_BUFFER", "100"))
 
 
 _settings = None

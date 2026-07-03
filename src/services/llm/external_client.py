@@ -25,12 +25,17 @@ class _NormalizedResponse:
         if self._extract_content and self.ok:
             if self._parsed_json is None:
                 data = self._original.json()
-                content = (
-                    data.get("choices", [{}])[0]
-                    .get("message", {})
-                    .get("content", "")
-                )
-                self._parsed_json = {"content": content}
+                choice = data.get("choices", [{}])[0]
+                content = choice.get("message", {}).get("content", "")
+                finish_reason = choice.get("finish_reason")
+                if finish_reason == "length":
+                    logger.warning(
+                        f"[EXTERNAL-LLM] Response truncated (finish_reason=length) — "
+                        f"content length={len(content)} chars"
+                    )
+                if not content:
+                    logger.warning(f"[EXTERNAL-LLM] Empty content in response — raw data: {json.dumps(data, ensure_ascii=False)[:200]}")
+                self._parsed_json = {"content": content, "finish_reason": finish_reason}
             return self._parsed_json
         return self._original.json()
 

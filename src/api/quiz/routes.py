@@ -28,6 +28,10 @@ def register_routes(bp):
         profesor_id = data.get("profesor_id")
         materia_id = data.get("materia_id")
         pedagogia = data.get("pedagogia") or {}
+
+        if cantidad > 9:
+            return jsonify({"success": False, "msg": "El máximo de preguntas permitidas es 9."}), 400
+
         logger.info(f"[QUIZ-API] generate: {nombre}, {cantidad} preguntas, temas={temas}")
 
         params = {
@@ -104,14 +108,20 @@ def register_routes(bp):
                 result = save_quiz(quiz_data, token=request.jwt_token)
                 logger.debug(result)
                 if result.get("success"):
-                    logger.info(f"[QUIZ-API] Quiz saved to profesor-back")
-                    return jsonify({"success": True, "msg": "Cuestionario creado y guardado", "quiz": quiz})
+                    id_prueba = result.get("data", {}).get("id_prueba")
+                    logger.info(f"[QUIZ-API] Quiz saved to profesor-back, id_prueba={id_prueba}")
+                    return jsonify({
+                        "success": True,
+                        "msg": "Cuestionario creado y guardado",
+                        "quiz": quiz,
+                        "id_prueba": id_prueba,
+                    })
                 else:
                     logger.warning(f"[QUIZ-API] Quiz generated but not saved: {result.get('msg')}")
-                    return jsonify({"success": True, "msg": "Cuestionario generado pero no se pudo guardar", "quiz": quiz})
+                    return jsonify({"success": True, "msg": "Cuestionario generado pero no se pudo guardar", "quiz": quiz, "id_prueba": None})
             except Exception as e:
                 logger.error(f"[QUIZ-API] Error saving quiz: {e}")
-                return jsonify({"success": True, "msg": "Cuestionario generado pero error al guardar", "quiz": quiz})
+                return jsonify({"success": True, "msg": "Cuestionario generado pero error al guardar", "quiz": quiz, "id_prueba": None})
         else:
             logger.info("[QUIZ-API] No profesor_id/materia_id, returning quiz without saving")
             return jsonify({"success": True, "msg": "Cuestionario no generado", "quiz": quiz})

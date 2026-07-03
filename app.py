@@ -13,6 +13,7 @@ from src.api.health_routes import health_bp
 from src.api.quiz import quiz_bp
 from src.api.frontend_routes import frontend_bp
 from src.api.socket_handler import register_handlers
+from src.services.retroalimentacion import retroalimentacion_service as retro_service
 
 settings = get_settings()
 setup_logger()
@@ -28,9 +29,10 @@ def create_app():
     app.register_blueprint(frontend_bp)
 
     if settings.DATABASE_URL:
-        DatabaseConnection.initialize(settings.DATABASE_URL)
+        DatabaseConnection.initialize(settings.DATABASE_URL, schema=settings.DB_SCHEMA)
         Base.metadata.create_all(DatabaseConnection.get_engine())
-        logger.info("Database tables created/verified")
+        logger.info(f"Database tables created/verified (schema={settings.DB_SCHEMA})")
+        retro_service.init_buffer()
 
     @app.before_request
     def _attach_jwt():

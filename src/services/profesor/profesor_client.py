@@ -53,7 +53,7 @@ def save_quiz(quiz: dict, token: str | None = None) -> dict:
         resp = requests.post(url, json=quiz, headers=headers, timeout=10)
         if resp.ok:
             result = resp.json()
-            logger.info(f"[PROFESOR] Quiz saved successfully: {result}")
+            logger.info(f"[PROFESOR] Quiz saved successful")
             return result
         else:
             logger.error(f"[PROFESOR] Error saving quiz: {resp.status_code} {resp.text}")

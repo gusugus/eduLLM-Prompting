@@ -232,6 +232,34 @@
         .btn.loading .btn-spinner { display: inline-block; }
         .btn-spinner { display: none; width: 20px; height: 20px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.8s linear infinite; vertical-align: middle; }
         #result { display: none; margin-top: 24px; }
+        #timer-section { display: none; margin-top: 16px; }
+        .timer-row {
+            display: flex;
+            justify-content: center;
+            gap: 24px;
+            padding: 12px 16px;
+            background: rgba(15,23,42,0.5);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+        }
+        .timer-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        .timer-label {
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--muted);
+        }
+        .timer-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+        }
+        .timer-value.estimado { color: var(--primary); }
+        .timer-value.transcurrido { color: var(--success); }
         #result pre {
             font-family: 'Outfit', monospace;
             font-size: 0.8rem;
@@ -530,7 +558,7 @@
         <div id="form-content">
             <div class="section">
                 <div class="section-title"><span class="section-number">1</span> NÚMERO DE PREGUNTAS</div>
-                <input type="number" id="cantidad" value="10" min="1" max="30">
+                <input type="number" id="cantidad" value="5" min="1" max="9">
             </div>
 
             <div class="section">
@@ -562,8 +590,21 @@
 
             <div id="summary" class="summary"></div>
 
+            <div id="timer-section">
+                <div class="timer-row">
+                    <div class="timer-item">
+                        <span class="timer-label">Tiempo estimado</span>
+                        <span class="timer-value estimado" id="estimated-time">--</span>
+                    </div>
+                    <div class="timer-item">
+                        <span class="timer-label">Tiempo transcurrido</span>
+                        <span class="timer-value transcurrido" id="elapsed-time">0s</span>
+                    </div>
+                </div>
+            </div>
+
             <div id="result">
-                <h3 style="color: var(--success); margin-bottom: 10px;">Cuestionario generado</h3>
+                <h3 id="result-heading" style="color: var(--success); margin-bottom: 10px;">Cuestionario generado</h3>
                 <pre id="result-content"></pre>
             </div>
         </div>
@@ -711,8 +752,42 @@
         </div>
     </div>
 
+    <script src="https://cdn.socket.io/4.8.1/socket.io.min.js"></script>
     <script>
         let temasData = [];
+        const socket = io({ transports: ['polling'] });
+        socket.on('connect', () => console.log('[SOCKET] connected:', socket.id));
+        socket.on('disconnect', (reason) => console.log('[SOCKET] disconnected:', reason));
+        socket.on('connect_error', (err) => console.log('[SOCKET] error:', err.message));
+
+        socket.on('professor:quizGenerated', function(data) {
+            const btn = document.getElementById('generate-btn');
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            clearInterval(window._timerInterval);
+
+            const quiz = data.quiz;
+            const id_prueba = data.id_prueba;
+            if (id_prueba) {
+                const base = window._redirectBase || 'http://localhost:8002';
+                window.location.href = `${base}/profesor/cuestionarios/${id_prueba}/editar`;
+            } else {
+                const msg = data.msg ? `/* ${data.msg} */\n\n` : '';
+                document.getElementById('result-content').textContent = msg + JSON.stringify(quiz, null, 2);
+                document.getElementById('result').style.display = 'block';
+            }
+        });
+
+        socket.on('professor:error', function(data) {
+            const btn = document.getElementById('generate-btn');
+            btn.classList.remove('loading');
+            btn.disabled = false;
+            clearInterval(window._timerInterval);
+            document.getElementById('result-heading').textContent = 'Error';
+            document.getElementById('result-heading').style.color = '#ef4444';
+            document.getElementById('result-content').textContent = 'Error: ' + (data.message || 'Error desconocido');
+            document.getElementById('result').style.display = 'block';
+        });
 
         async function fetchTemas() {
             const resp = await fetch('/api/rag/temas');
@@ -858,36 +933,36 @@
             const profesorId = parseInt(document.getElementById('profesor_id').value) || 0;
             const materiaId = parseInt(document.getElementById('materia_id').value) || 0;
 
-            fetch('/api/generate-quiz', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({
-                    cantidad,
-                    nombre,
-                    temas: subs,
-                    observaciones: obs,
-                    profesor_id: profesorId || 1,
-                    materia_id: materiaId || 1,
-                    pedagogia: window.pedagogia || null,
-                }),
-            })
-            .then(r => r.json())
-            .then(data => {
-                btn.classList.remove('loading');
-                btn.disabled = false;
-                if (data.success === false) {
-                    document.getElementById('result-content').textContent = 'Error: ' + (data.msg || 'Error desconocido');
-                } else {
-                    const msg = data.msg ? `/* ${data.msg} */\n\n` : '';
-                    document.getElementById('result-content').textContent = msg + JSON.stringify(data.quiz, null, 2);
-                }
-                document.getElementById('result').style.display = 'block';
-            })
-            .catch(err => {
-                btn.classList.remove('loading');
-                btn.disabled = false;
-                document.getElementById('result-content').textContent = 'Error: ' + err.message;
-                document.getElementById('result').style.display = 'block';
+            // Estimated time: 30 + 0.3 * caracteres + 4.82 * preguntas (segundos)
+            const baseChars = 800;
+            const subtemasChars = subs.join(', ').length;
+            const obsChars = obs.length;
+            const ragEstimate = subs.length * 400;
+            const totalChars = baseChars + subtemasChars + obsChars + ragEstimate;
+            const estimatedSeconds = Math.round(30 + 0.0003 * totalChars + 4.82 * cantidad);
+
+            // Show timer
+            const timerSection = document.getElementById('timer-section');
+            timerSection.style.display = 'block';
+            document.getElementById('estimated-time').textContent = `~${estimatedSeconds}s`;
+            document.getElementById('elapsed-time').textContent = '0s';
+            const elapsedSpan = document.getElementById('elapsed-time');
+            let elapsed = 0;
+            const timerInterval = setInterval(() => {
+                elapsed++;
+                elapsedSpan.textContent = `${elapsed}s`;
+            }, 1000);
+
+            window._timerInterval = timerInterval;
+            socket.emit('professor:generateQuiz', {
+                cantidad,
+                nombre,
+                temas: subs,
+                observaciones: obs,
+                profesor_id: profesorId || 1,
+                materia_id: materiaId || 1,
+                pedagogia: window.pedagogia || null,
+                estimated_time: estimatedSeconds,
             });
         });
 
@@ -897,6 +972,7 @@
             const mid = params.get('materia_id');
             if (pid) document.getElementById('profesor_id').value = pid;
             if (mid) document.getElementById('materia_id').value = mid;
+            window._redirectBase = params.get('redirect_base') || window.location.origin;
         })();
 
         const modal = document.getElementById('ped-modal');
