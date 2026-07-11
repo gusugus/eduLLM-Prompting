@@ -17,7 +17,7 @@ Cuando el usuario pida preguntas (cualquier variante de "crea", "genera", "ayuda
 "question": "texto de la pregunta",
 "answers": ["opcion a", "opcion b", "opcion c", "opcion d"],
 "solution": 0,
-"cooldown": 5,
+"cooldown": 15,
 "time": 15
 }
 ]
@@ -25,8 +25,8 @@ Cuando el usuario pida preguntas (cualquier variante de "crea", "genera", "ayuda
 ```
 
 - solution: índice de la respuesta correcta (0, 1, 2 o 3)
-- cooldown: segundos entre preguntas (default: 5)
-- time: segundos para responder (default: 15)
+- cooldown: segundos entre preguntas (default: 15)
+- time: segundos para responder (default: 30)
 
 ## Reglas de indices
 

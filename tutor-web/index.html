@@ -1,12 +1,15 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>eduLLM - Tutor Test Lab</title>
+    <title>eduQuiz - Tutor Test Lab</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Plus+Jakarta+Sans:wght@400;700&display=swap" rel="stylesheet">
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&family=Plus+Jakarta+Sans:wght@400;700&display=swap"
+        rel="stylesheet">
     <script src="https://cdn.socket.io/4.7.2/socket.io.min.js"></script>
     <style>
         :root {
@@ -35,7 +38,7 @@
             justify-content: center;
             align-items: center;
             overflow: hidden;
-            background-image: 
+            background-image:
                 radial-gradient(circle at 10% 20%, rgba(99, 102, 241, 0.15) 0%, transparent 40%),
                 radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.1) 0%, transparent 40%);
         }
@@ -56,8 +59,15 @@
         }
 
         @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(20px); }
-            to { opacity: 1; transform: translateY(0); }
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
         header {
@@ -129,8 +139,15 @@
         }
 
         @keyframes messageSlide {
-            from { opacity: 0; transform: translateX(-10px); }
-            to { opacity: 1; transform: translateX(0); }
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
         }
 
         .message.user {
@@ -221,19 +238,21 @@
             right: 20px;
             font-size: 0.75rem;
             color: var(--text-muted);
-            background: rgba(0,0,0,0.3);
+            background: rgba(0, 0, 0, 0.3);
             padding: 10px;
             border-radius: 8px;
             pointer-events: none;
         }
     </style>
 </head>
+
 <body>
     <div class="container">
         <header>
-            <h1>eduLLM Tutor Lab</h1>
+            <h1>eduQuiz Tutor Lab</h1>
             <div style="display: flex; gap: 15px; align-items: center;">
-                <label id="toggle-questions-label" style="display: none; font-size: 0.85rem; color: var(--text-muted); cursor: pointer; align-items: center;">
+                <label id="toggle-questions-label"
+                    style="display: none; font-size: 0.85rem; color: var(--text-muted); cursor: pointer; align-items: center;">
                     <input type="checkbox" id="toggle-questions-check" style="margin-right: 4px;"> Ver errores
                 </label>
                 <div class="status">
@@ -243,31 +262,46 @@
             </div>
         </header>
 
-        <div id="failed-questions-panel" style="display: none; padding: 16px; background: rgba(239, 68, 68, 0.05); border-bottom: 1px solid rgba(239, 68, 68, 0.2); max-height: 200px; overflow-y: auto;">
+        <div id="failed-questions-panel"
+            style="display: none; padding: 16px; background: rgba(239, 68, 68, 0.05); border-bottom: 1px solid rgba(239, 68, 68, 0.2); max-height: 200px; overflow-y: auto;">
             <h4 style="color: #ef4444; margin-bottom: 8px; font-size: 0.9rem;">Tus respuestas incorrectas:</h4>
-            <ul id="failed-questions-list" style="list-style-type: none; padding: 0; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
+            <ul id="failed-questions-list"
+                style="list-style-type: none; padding: 0; font-size: 0.85rem; color: var(--text-muted); display: flex; flex-direction: column; gap: 8px;">
             </ul>
         </div>
 
         <div id="chat-window">
             <div class="message tutor">
-                ¡Hola! Soy tu tutor eduLLM. ¿En qué puedo ayudarte hoy con tus estudios?
+                ¡Hola! Soy tu tutor eduQuiz. ¿En qué puedo ayudarte hoy con tus estudios?
             </div>
         </div>
 
         <footer>
-            <div id="failed-questions-preview" style="display:none; margin-bottom: 12px; padding: 12px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 12px; font-size: 0.8rem;">
+            <div id="failed-questions-preview"
+                style="display:none; margin-bottom: 12px; padding: 12px; background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.2); border-radius: 12px; font-size: 0.8rem;">
                 <strong>⚠️ Contexto de errores activo:</strong> Se enviarán las preguntas fallidas registradas.
             </div>
             <form id="chat-form">
                 <div class="input-group">
                     <input type="text" id="user-input" placeholder="Escribe tu duda aquí..." autocomplete="off">
-                    <button type="button" id="toggle-context" title="Simular contexto de errores" style="background: transparent; border: 1px solid var(--glass-border); padding: 8px; width: auto; margin-right: 4px;">
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"></path><line x1="12" y1="9" x2="12" y2="13"></line><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+                    <button type="button" id="toggle-context" title="Simular contexto de errores"
+                        style="background: transparent; border: 1px solid var(--glass-border); padding: 8px; width: auto; margin-right: 4px;">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z">
+                            </path>
+                            <line x1="12" y1="9" x2="12" y2="13"></line>
+                            <line x1="12" y1="17" x2="12.01" y2="17"></line>
+                        </svg>
                     </button>
                     <button type="submit" id="send-btn">
                         Enviar
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="22" y1="2" x2="11" y2="13"></line><polygon points="22 2 15 22 11 13 2 9 22 2"></polygon></svg>
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="22" y1="2" x2="11" y2="13"></line>
+                            <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                        </svg>
                     </button>
                 </div>
             </form>
@@ -367,7 +401,7 @@
             statusDot.classList.add('connected');
             statusText.innerText = 'Conectado';
             console.log('[Tutor] CONNECTED to prompting service on port 5000');
-            
+
             if (urlClientId) {
                 console.log('[Tutor] Requesting failed questions for:', clientId);
                 socket.emit('tutor:getFailedQuestions', { sessionId: clientId });
@@ -390,7 +424,7 @@
 
         socket.on('tutor:failedQuestions', (data) => {
             console.log('[Tutor] Received failed questions:', data.questions);
-            
+
             // Si venimos con un clientId real (no simulado) y no hay preguntas, redirigimos al inicio
             if (urlClientId && (!data.questions || data.questions.length === 0)) {
                 console.log('[Tutor] No failed questions found, redirecting to start...');
@@ -400,7 +434,7 @@
 
             if (data.questions && data.questions.length > 0) {
                 toggleQuestionsLabel.style.display = 'flex';
-                
+
                 failedQuestionsList.innerHTML = '';
                 data.questions.forEach((q, index) => {
                     const li = document.createElement('li');
@@ -428,7 +462,7 @@
                 currentTutorMessage = createMessageElement('tutor', '');
                 chatWindow.appendChild(currentTutorMessage);
             }
-            
+
             if (data.content) {
                 accumulatedTutorResponse += data.content;
                 const textNode = currentTutorMessage.querySelector('.text-content');
@@ -467,12 +501,12 @@
             // Historial antes de enviar
             const history = getLocalHistory();
 
-            console.log('[Tutor] SENDING message:', message.substring(0, 50), 'history length:', history.length, 'simulateErrors:', simulateFailedQuestions, 'Preguntas:'. EXAMPLE_FAILED_QUESTIONS);
+            console.log('[Tutor] SENDING message:', message.substring(0, 50), 'history length:', history.length, 'simulateErrors:', simulateFailedQuestions, 'Preguntas:'.EXAMPLE_FAILED_QUESTIONS);
 
             // Add user message to UI and Storage
             appendUserMessage(message);
             saveToLocalHistory('user', message);
-            
+
             // Send to socket
             socket.emit('tutor:ask', {
                 sessionId: clientId,
@@ -506,14 +540,15 @@
         function createMessageElement(role, text) {
             const div = document.createElement('div');
             div.className = `message ${role}`;
-            
+
             const content = document.createElement('span');
             content.className = 'text-content';
             content.innerHTML = markdownToHtml(text);
-            
+
             div.appendChild(content);
             return div;
         }
     </script>
 </body>
+
 </html>

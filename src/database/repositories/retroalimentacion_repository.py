@@ -19,7 +19,10 @@ class RetroalimentacionRepository:
         return entity
 
     def save_batch(self, entries: list[dict]) -> list[Retroalimentacion]:
-        models = [Retroalimentacion(**e) for e in entries]
+        models = []
+        for e in entries:
+            e.pop("interaction_id", None)
+            models.append(Retroalimentacion(**e))
         schema = Retroalimentacion.__table_args__.get("schema", "public")
         table = f"{schema}.{Retroalimentacion.__tablename__}"
         logger.info("=== SAVE_BATCH: guardando {} en {}.{} ===", len(models), schema, Retroalimentacion.__tablename__)

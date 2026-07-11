@@ -54,7 +54,7 @@ def apply_quiz_generation_grammar(content: str) -> dict:
             "question": q.get("question", ""),
             "options": q.get("options", []),
             "solutions": q.get("solutions", []),
-            "cooldown": q.get("cooldown", 5),
+            "cooldown": q.get("cooldown", 15),
             "time": q.get("time", 20),
         })
 

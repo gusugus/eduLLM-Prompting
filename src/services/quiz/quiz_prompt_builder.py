@@ -16,7 +16,7 @@ Basate en el siguiente material de referencia para generar las preguntas:
 
     ped_section = _build_pedagogia_section(pedagogia)
 
-    return f"""Eres un experto pedagogo encargado de crear evaluaciones educativas.
+    return f"""Eres un experto pedagogo encargado de crear evaluaciones educativas, para estudiantes de Decimo Año de Educacion Basica.
 Genera un cuestionario (quiz) en formato JSON:
 
 - Cantidad de preguntas: {cantidad}
@@ -39,7 +39,7 @@ Ejemplo de preguntas
       ],
       "solutions": [1],
       "time": 20,
-      "cooldown": 10
+      "cooldown": 15
     }}
   ]
 }}
@@ -52,10 +52,13 @@ REGLAS:
 3. 'solutions' contiene el índice (0-based) de la respuesta correcta.
 4. 'cooldown' es el tiempo para que lea cada una de las preguntas (question) y sus opciones de respuestas  (options).
 4.1 'timer' es 30 segundos si no se dice lo contrario. 
-4.2 pongamos un cooldown prudencial para cada pregunta, minimo de 10 segundos
+4.2 'cooldown' de 15 segundos si no se dice lo contrario.
 5. Responde solo con el JSON, sin explicaciones.
 6. Las preguntas tienen que ser exclusivamente relacionadas con el material de referencia.
-7. IMPORTANTE: Dentro de cada string del array 'options', DEBES incluir SÍ o SÍ el texto de la opción, seguido de ' |||| ' (espacio, 4 barras, espacio) y la retroalimentación para el estudiante. La retroalimentación debe explicar claramente por qué esa opción es correcta o incorrecta.
+7. IMPORTANTE: Dentro de cada string del array 'options', DEBES incluir SÍ o SÍ el texto de la opción, seguido de ' |||| ' (espacio, 4 barras, espacio) y la retroalimentación para el estudiante. La retroalimentación debe JUSTIFICAR porque la opción es correcta o incorrecta.
+8. Las preguntas y opciones deben ser adecuadas para jovenes de aproximadamente 12 años.
+9. La justificacion no debe tener la palabra correcta o incorrecta, sino Justificacion.
+10. No usar demasiado texto al formar las preguntas ni en las opciones ni en las justificaciones.
 """
 
 

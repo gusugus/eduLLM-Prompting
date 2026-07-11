@@ -52,7 +52,7 @@ def register_routes(bp):
   "profesor_id": 1,
   "questions": [
     {
-      "cooldown": 5,
+      "cooldown": 15,
       "options": [
         "Utiliza tres palabras en latín para nombrar a cada especie.",
         "Consta de dos partes: el género con inicial mayúscula y el epíteto específico en minúscula.",
@@ -66,7 +66,7 @@ def register_routes(bp):
       "time": 20
     },
     {
-      "cooldown": 5,
+      "cooldown": 15,
       "options": [
         "Que pertenecen a la misma especie.",
         "Que tienen el mismo epíteto específico.",

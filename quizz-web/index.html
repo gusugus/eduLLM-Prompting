@@ -769,8 +769,9 @@
             const quiz = data.quiz;
             const id_prueba = data.id_prueba;
             if (id_prueba) {
-                const base = window._redirectBase || 'http://localhost:8002';
-                window.location.href = `${base}/profesor/cuestionarios/${id_prueba}/editar`;
+                const base = localStorage.getItem('quiz_redirect_base') || 'http://localhost:8002';
+                localStorage.removeItem('quiz_redirect_base');
+                window.location.href = `${base}/cuestionarios/${id_prueba}/editar`;
             } else {
                 const msg = data.msg ? `/* ${data.msg} */\n\n` : '';
                 document.getElementById('result-content').textContent = msg + JSON.stringify(quiz, null, 2);

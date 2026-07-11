@@ -62,7 +62,11 @@ def generate_quiz_content(params: dict, token: str | None = None) -> dict:
     prompt = build_quiz_prompt(params)
     logger.info(f"[QUIZ] Prompt:\n{prompt}")
 
-    options = {"stream": False, "temperature": settings.QUIZ_TEMPERATURE, "max_tokens": settings.QUIZ_MAX_TOKENS}
+    options = {
+        "stream": False, 
+        "temperature": settings.QUIZ_TEMPERATURE, 
+        #"max_tokens": settings.QUIZ_MAX_TOKENS
+               }
 
     prompt_word_count = len(prompt.split())
     prompt_length_chars = len(prompt)

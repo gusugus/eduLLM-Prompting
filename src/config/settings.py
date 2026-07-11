@@ -41,7 +41,7 @@ class Settings:
     CACHE_FAILED_QUESTIONS_EVICT: int = int(os.getenv("CACHE_FAILED_QUESTIONS_EVICT", "1800"))
     CACHE_FAILED_QUESTIONS_MAX: int = int(os.getenv("CACHE_FAILED_QUESTIONS_MAX", "40"))
 
-    QUIZ_MAX_TOKENS: int = int(os.getenv("QUIZ_MAX_TOKENS", "8192"))
+    QUIZ_MAX_TOKENS: int = os.getenv("QUIZ_MAX_TOKENS")
     QUIZ_TEMPERATURE: float = float(os.getenv("QUIZ_TEMPERATURE", "0.7"))
 
     RETRO_FEEDBACK_BATCH_SIZE: int = int(os.getenv("RETRO_FEEDBACK_BATCH_SIZE", "20"))

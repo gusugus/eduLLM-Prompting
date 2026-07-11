@@ -32,6 +32,7 @@ def transform_quiz_to_profesor_format(quiz: dict, profesor_id: int, materia_id: 
             "texto": q.get("question", ""),
             "tipo": "single_choice",
             "tiempo_limite": q.get("time", 20),
+            "cooldown": q.get("cooldown", 10),
             "opciones": opciones,
         })
     return {
